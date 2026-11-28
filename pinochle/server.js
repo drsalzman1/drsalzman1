@@ -1,5 +1,5 @@
 import { createServer } from 'http';
-import { readFile } from 'fs';
+import { readFile, existsSync } from 'fs';
 import { join, basename } from 'path';
 import { lookup } from 'mime-types';
 import { WebSocketServer } from 'ws';
@@ -26,6 +26,12 @@ function hsRequest(request, response) {
 // Handle the http server's listening e
 function hsListening() {
     console.log(`HTTP file server listening to port: ${hsPort}`);
+
+    const envPath = join(import.meta.dirname, '.env');
+    console.log('Looking for .env at:', envPath, '| Exists:', existsSync(envPath));
+    if (existsSync(envPath)) process.loadEnvFile(envPath);
+    console.log('Loaded keys:', Object.keys(process.env).filter(k => k.includes('SECRET')));
+    console.log(process.env.SECRET);
 }
 
 // initialize http server

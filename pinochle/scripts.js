@@ -1959,8 +1959,7 @@ function showEvent(e) {
 
 // Handle play ('Play single', 'Start multi' or 'Join multi') button
 function playBtnEvent() {
-    if (robot[p1] && robot[p2] && robot[p3])
-        role = 'solo';
+    role = role=='make'&&robot[p1]&&robot[p2]&&robot[p3]? 'solo' : role;
     switch (role) {
     case 'solo':
         robot[p1] = robot[p2] = robot[p3] = true;

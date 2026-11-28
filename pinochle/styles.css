@@ -44,7 +44,7 @@ body {
     justify-content: start;
     align-items: center;
     text-align: center;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .helpIco {
@@ -139,25 +139,25 @@ body {
     color: black;
     background-color: white;
     border: 1px solid darkgreen;
-    overflow-y: auto;
+    overflow-y: scroll;
     z-index: 1;
     visibility: hidden;
 }
 
 #nameLst0 {
-    max-height: calc(100% - 10.3em);
+    max-height: calc(var(--safeh)/2 + 2.3em);
 }
 
 #nameLst1 {
-    max-height: calc(100% - 12.6em);
+    max-height: calc(var(--safeh)/2 - 0.0em);
 }
 
 #nameLst2 {
-    max-height: calc(100% - 14.9em);
+    max-height: calc(var(--safeh)/2 - 2.3em);
 }
 
 #nameLst3 {
-    max-height: calc(100% - 17.2em);
+    max-height: calc(var(--safeh)/2 - 4.6em);
 }
 
 .nameLst div {
