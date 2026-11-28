@@ -31,7 +31,8 @@ function hsListening() {
     console.log('Looking for .env at:', envPath, '| Exists:', existsSync(envPath));
     if (existsSync(envPath)) process.loadEnvFile(envPath);
     console.log('Loaded keys:', Object.keys(process.env).filter(k => k.includes('SECRET')));
-    console.log(process.env.SECRET);
+    console.log(`SECRET:${process.env.SECRET}`);
+    console.log(JSON.stringify(process.env));
 }
 
 // initialize http server
