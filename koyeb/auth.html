@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PWA Auth Modal</title>
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <strong class="app-header__brand">My PWA</strong>
+    <button id="open-login-btn" class="auth-btn auth-btn--primary" type="button">
+      Log In
+    </button>
+    <button id="open-profile-btn" class="auth-btn auth-btn--secondary is-hidden" type="button">
+      <span id="nav-user-name">Account</span>
+    </button>
+  </header>
+
+  <main class="app-main">
+    <p id="welcome-banner" class="app-main__banner">
+      Welcome! Log in to save your progress and settings.
+    </p>
+  </main>
+
+  <dialog id="auth-modal" class="auth-modal">
+    <div class="auth-modal__body">
+      <button id="close-modal-btn" class="auth-modal__close" type="button" aria-label="Close">
+        &times;
+      </button>
+
+      <!-- View 1: Login / Sign Up -->
+      <div id="auth-view" class="auth-modal__view">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tabs__tab auth-tabs__tab--active" type="button">
+            Log In
+          </button>
+          <button id="tab-signup" class="auth-tabs__tab" type="button">
+            Sign Up
+          </button>
+        </div>
+
+        <form id="auth-form" class="auth-form">
+          <div id="name-group" class="auth-form__group is-hidden">
+            <label class="auth-form__label" for="display-name">Display Name</label>
+            <input id="display-name" class="auth-form__input" type="text" placeholder="Alex" autocomplete="name" />
+          </div>
+
+          <label class="auth-form__label" for="email">Email</label>
+          <input id="email" class="auth-form__input" type="email" placeholder="you@example.com" required autocomplete="email" />
+
+          <label class="auth-form__label" for="password">Password</label>
+          <div class="auth-form__pw-wrap">
+            <input id="password" class="auth-form__input auth-form__input--pw" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="current-password" />
+            <button id="toggle-pw" class="auth-form__pw-toggle" type="button" aria-label="Show password">
+              <svg id="eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg id="eye-closed" class="is-hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+
+          <button id="submit-btn" class="auth-btn auth-btn--full auth-btn--primary" type="submit">
+            Log In
+          </button>
+        </form>
+
+        <button id="reset-btn" class="auth-link" type="button">Forgot password?</button>
+        <div id="auth-status" class="auth-status"></div>
+      </div>
+
+      <!-- View 2: Email Verification -->
+      <div id="verify-view" class="auth-modal__view is-hidden">
+        <h2 class="auth-modal__title">Verify Your Email</h2>
+        <p class="auth-modal__text">
+          We sent a link to <strong id="verify-email"></strong>. Click it in your inbox—this modal will unlock automatically when you return.
+        </p>
+        <button id="check-verified-btn" class="auth-btn auth-btn--full auth-btn--primary" type="button">
+          I've Verified — Continue
+        </button>
+        <button id="resend-btn" class="auth-btn auth-btn--full auth-btn--secondary auth-btn--spaced" type="button">
+          Resend Verification Email
+        </button>
+        <div id="verify-status" class="auth-status"></div>
+        <button id="verify-logout-btn" class="auth-link" type="button">
+          Use a different email / Log out
+        </button>
+      </div>
+
+      <!-- View 3: Account Profile -->
+      <div id="profile-view" class="auth-modal__view is-hidden">
+        <h2 class="auth-modal__title">Account Settings</h2>
+        <p class="auth-modal__text">Signed in as <strong id="user-email"></strong></p>
+
+        <form id="update-name-form" class="auth-form">
+          <label class="auth-form__label" for="new-name">Display Name</label>
+          <input id="new-name" class="auth-form__input" type="text" placeholder="Enter new name" required />
+          <button class="auth-btn auth-btn--full auth-btn--primary" type="submit">Save Name</button>
+        </form>
+
+        <div id="app-status" class="auth-status"></div>
+        <button id="logout-btn" class="auth-btn auth-btn--full auth-btn--danger" type="button">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="auth.js"></script>
+</body>
+</html>
