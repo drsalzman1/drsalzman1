@@ -28,20 +28,31 @@ const logoutBtn = document.getElementById("logout-btn");
 const messageForm = document.getElementById("message-form");
 const messageInput = document.getElementById("message-input");
 const messageList = document.getElementById("message-list");
+const editNameBtn = document.getElementById("edit-name-btn");
 
 let ablyClient = null;
 let channel = null;
 
+function getPlayerName(user) {
+  return user.displayName?.trim() || user.email.split("@")[0];
+}
+
 authForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   authError.hidden = true;
+  const displayName = document.getElementById("name-input").value.trim();
   const email = document.getElementById("email-input").value.trim();
   const password = document.getElementById("password-input").value;
   const mode = e.submitter?.dataset.mode;
 
   try {
     if (mode === "signup") {
-      await createUserWithEmailAndPassword(auth, email, password);
+      if (!displayName) {
+        throw new Error("Please enter a display name to create an account.");
+      }
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName });
+      userLabel.textContent = displayName;
     } else {
       await signInWithEmailAndPassword(auth, email, password);
     }
@@ -49,6 +60,17 @@ authForm.addEventListener("submit", async (e) => {
     authError.textContent = err.message;
     authError.hidden = false;
   }
+});
+
+editNameBtn.addEventListener("click", async () => {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const nextName = prompt("Enter your display name:", getPlayerName(user))?.trim();
+  if (!nextName) return;
+
+  await updateProfile(user, { displayName: nextName });
+  userLabel.textContent = nextName;
 });
 
 logoutBtn.addEventListener("click", () => signOut(auth));
@@ -59,7 +81,7 @@ messageForm.addEventListener("submit", async (e) => {
   if (!text || !channel) return;
 
   await channel.publish("chat", {
-    sender: auth.currentUser.email,
+    sender: getPlayerName(auth.currentUser),
     text
   });
   messageInput.value = "";
@@ -78,7 +100,7 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  userLabel.textContent = user.email;
+  userLabel.textContent = getPlayerName(user);
   authView.hidden = true;
   chatView.hidden = false;
   connectAbly(user);

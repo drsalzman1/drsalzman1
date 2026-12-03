@@ -13,6 +13,7 @@
 
     <section id="auth-view" class="auth">
       <form id="auth-form" class="auth__form">
+        <input id="name-input" class="auth__input" type="text" placeholder="Display Name (for new accounts)" maxlength="24" />
         <input id="email-input" class="auth__input" type="email" placeholder="Email" required />
         <input id="password-input" class="auth__input" type="password" placeholder="Password" required />
         <div class="auth__actions">
@@ -25,7 +26,10 @@
 
     <section id="chat-view" class="chat" hidden>
       <div class="chat__header">
-        <span id="user-label" class="chat__user"></span>
+        <div class="chat__profile">
+          <span id="user-label" class="chat__user"></span>
+          <button id="edit-name-btn" class="btn btn--secondary btn--small" type="button">Edit Name</button>
+        </div>
         <button id="logout-btn" class="btn btn--secondary" type="button">Sign Out</button>
       </div>
       <ul id="message-list" class="chat__messages"></ul>

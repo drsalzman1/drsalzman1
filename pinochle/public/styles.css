@@ -100,3 +100,14 @@
   background: #334155;
   color: #f8fafc;
 }
+
+.chat__profile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn--small {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+}
