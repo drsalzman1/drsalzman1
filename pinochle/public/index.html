@@ -1,12 +1,41 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Hello, World!</title>
-	</head>
-	<body>
-		<h1 id="heading">Goodbye, Crueler World!</h1>
-		<p>This page comes from a static asset stored at `public/index.html` as configured in `wrangler.jsonc`.</p>
-	</body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realtime Vanilla App</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
+</head>
+<body class="page">
+  <main class="card">
+    <h1 class="card__title">Realtime Lobby</h1>
+
+    <section id="auth-view" class="auth">
+      <form id="auth-form" class="auth__form">
+        <input id="email-input" class="auth__input" type="email" placeholder="Email" required />
+        <input id="password-input" class="auth__input" type="password" placeholder="Password" required />
+        <div class="auth__actions">
+          <button type="submit" data-mode="login" class="btn btn--primary">Sign In</button>
+          <button type="submit" data-mode="signup" class="btn btn--secondary">Create Account</button>
+        </div>
+      </form>
+      <p id="auth-error" class="auth__error" hidden></p>
+    </section>
+
+    <section id="chat-view" class="chat" hidden>
+      <div class="chat__header">
+        <span id="user-label" class="chat__user"></span>
+        <button id="logout-btn" class="btn btn--secondary" type="button">Sign Out</button>
+      </div>
+      <ul id="message-list" class="chat__messages"></ul>
+      <form id="message-form" class="chat__form">
+        <input id="message-input" class="chat__input" type="text" placeholder="Type a message..." required />
+        <button type="submit" class="btn btn--primary">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
 </html>
