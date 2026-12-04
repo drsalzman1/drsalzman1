@@ -3,25 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Realtime Vanilla App</title>
+  <title>Pinochle Lobby</title>
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://cdn.ably.com/lib/ably.min-3.js"></script>
 </head>
 <body class="page">
   <main class="card">
-    <h1 class="card__title">Realtimer Lobby</h1>
+    <h1 class="card__title">Pinochle Lobby</h1>
 
     <section id="auth-view" class="auth">
-      <form id="auth-form" class="auth__form">
-        <input id="name-input" class="auth__input" type="text" placeholder="Display Name (for new accounts)" maxlength="24" />
-        <input id="email-input" class="auth__input" type="email" placeholder="Email" required />
-        <input id="password-input" class="auth__input" type="password" placeholder="Password" required />
-        <div class="auth__actions">
-          <button type="submit" data-mode="login" class="btn btn--primary">Sign In</button>
-          <button type="submit" data-mode="signup" class="btn btn--secondary">Create Account</button>
-        </div>
-      </form>
-      <p id="auth-error" class="auth__error" hidden></p>
+      <p class="auth__subtitle">Sign in to join the lobby.</p>
+      <div class="auth__actions">
+        <button id="open-signin-btn" type="button" class="btn btn--primary">Sign In</button>
+      </div>
     </section>
 
     <section id="chat-view" class="chat" hidden>
@@ -32,6 +26,10 @@
         </div>
         <button id="logout-btn" class="btn btn--secondary" type="button">Sign Out</button>
       </div>
+      <div class="chat__presence">
+        <span class="chat__presence-label">Online (<span id="online-count">0</span>):</span>
+        <ul id="online-list" class="chat__online-list"></ul>
+      </div>
       <ul id="message-list" class="chat__messages"></ul>
       <form id="message-form" class="chat__form">
         <input id="message-input" class="chat__input" type="text" placeholder="Type a message..." required />
@@ -39,6 +37,118 @@
       </form>
     </section>
   </main>
+
+    <dialog id="signin-dialog" class="modal">
+    <form id="signin-form" class="modal__form" method="dialog">
+      <h2 class="modal__title">Sign In</h2>
+      <input id="signin-email" class="auth__input" type="email" placeholder="Email" required />
+      <div class="password-field">
+        <input
+          id="signin-password"
+          class="auth__input password-field__input"
+          type="password"
+          placeholder="Password"
+          required
+        />
+        <button
+          type="button"
+          class="password-field__toggle"
+          data-target="signin-password"
+          aria-label="Show password"
+        >
+          <svg
+            class="password-field__icon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal__links">
+        <button id="switch-to-signup-btn" type="button" class="btn-link">Create Account?</button>
+        <button id="forgot-password-btn" type="button" class="btn-link">Forgot Password?</button>
+      </div>
+      <p id="signin-status" class="modal__status" hidden></p>
+      <div class="auth__actions">
+        <button type="button" class="btn btn--secondary" data-close-dialog="signin-dialog">Cancel</button>
+        <button type="submit" class="btn btn--primary">Sign In</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="signup-dialog" class="modal">
+    <form id="signup-form" class="modal__form" method="dialog">
+      <h2 class="modal__title">Create Account</h2>
+      <input
+        id="signup-name"
+        class="auth__input"
+        type="text"
+        placeholder="Display Name"
+        maxlength="24"
+        required
+      />
+      <input id="signup-email" class="auth__input" type="email" placeholder="Email" required />
+      <div class="password-field">
+        <input
+          id="signup-password"
+          class="auth__input password-field__input"
+          type="password"
+          placeholder="Password (min 6 chars)"
+          minlength="6"
+          required
+        />
+        <button
+          type="button"
+          class="password-field__toggle"
+          data-target="signup-password"
+          aria-label="Show password"
+        >
+          <svg
+            class="password-field__icon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+      <p id="signup-error" class="modal__status modal__status--error" hidden></p>
+      <div class="auth__actions">
+        <button type="button" class="btn btn--secondary" data-close-dialog="signup-dialog">Cancel</button>
+        <button type="submit" class="btn btn--primary">Create Account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="name-dialog" class="modal">
+    <form id="name-form" class="modal__form" method="dialog">
+      <h2 class="modal__title">Edit Display Name</h2>
+      <input
+        id="edit-name-input"
+        class="auth__input"
+        type="text"
+        placeholder="Display Name"
+        maxlength="24"
+        required
+      />
+      <p id="name-error" class="modal__status modal__status--error" hidden></p>
+      <div class="auth__actions">
+        <button type="button" class="btn btn--secondary" data-close-dialog="name-dialog">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="./app.js"></script>
 </body>
