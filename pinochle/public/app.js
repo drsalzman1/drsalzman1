@@ -1,6 +1,9 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -19,6 +22,18 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+
+await auth.authStateReady();
+
+const isPrimaryTab = sessionStorage.getItem("primaryTab") === "1";
+
+if (auth.currentUser?.uid && !isPrimaryTab) {
+  await setPersistence(auth, browserSessionPersistence);
+  await signOut(auth);
+} else {
+  sessionStorage.setItem("primaryTab", "1");
+  await setPersistence(auth, browserLocalPersistence);
+}
 
 const authView = document.getElementById("auth-view");
 const chatView = document.getElementById("chat-view");
