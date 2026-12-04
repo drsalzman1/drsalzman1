@@ -84,7 +84,7 @@ async function createAblyTokenRequest(apiKey, clientId) {
   const ttl = 3600 * 1000;
   const timestamp = Date.now();
   const nonce = crypto.randomUUID();
-  const capability = JSON.stringify({ "lobby:*": ["publish", "subscribe", "presence"] });
+  const capability = JSON.stringify({ "lobby:*": ["publish", "subscribe", "presence", "history"] });
 
   const signText = [keyName, ttl, capability, clientId, timestamp, nonce, ""].join("\n");
   const key = await crypto.subtle.importKey(

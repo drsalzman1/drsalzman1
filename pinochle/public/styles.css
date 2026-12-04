@@ -56,6 +56,16 @@
   color: #f8fafc;
 }
 
+.auth__notice {
+  font-size: 0.85rem;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
 .password-field {
   position: relative;
   display: flex;

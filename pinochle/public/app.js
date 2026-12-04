@@ -2,8 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 import {
   getAuth,
   setPersistence,
-  browserLocalPersistence,
   browserSessionPersistence,
+  onIdTokenChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -12,30 +12,40 @@ import {
   onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyBX8nLKkzCP1q4yWILhMOeu0vCHOo9Ap6I",
-    authDomain: "pinochle-game.firebaseapp.com",
-    projectId: "pinochle-game",
-    storageBucket: "pinochle-game.firebasestorage.app",
-    messagingSenderId: "1018622349677",
-    appId: "1:1018622349677:web:308ea3a93b3760ee01ca64"
-  };
+  apiKey: "AIzaSyBX8nLKkzCP1q4yWILhMOeu0vCHOo9Ap6I",
+  authDomain: "pinochle-game.firebaseapp.com",
+  projectId: "pinochle-game",
+};
+
+const AUTH_KEY = `firebase:authUser:${firebaseConfig.apiKey}:[DEFAULT]`;
+
+if (!sessionStorage.getItem(AUTH_KEY)) {
+  const savedUser = localStorage.getItem(AUTH_KEY);
+  if (savedUser) {
+    sessionStorage.setItem(AUTH_KEY, savedUser);
+  }
+}
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
-await auth.authStateReady();
+await setPersistence(auth, browserSessionPersistence);
 
-const isPrimaryTab = sessionStorage.getItem("primaryTab") === "1";
+let isKickingSession = false;
 
-if (auth.currentUser?.uid && !isPrimaryTab) {
-  await setPersistence(auth, browserSessionPersistence);
-  await signOut(auth);
-} else {
-  sessionStorage.setItem("primaryTab", "1");
-  await setPersistence(auth, browserLocalPersistence);
-}
+onIdTokenChanged(auth, (user) => {
+  if (user) {
+    const currentSession = sessionStorage.getItem(AUTH_KEY);
+    if (currentSession) {
+      localStorage.setItem(AUTH_KEY, currentSession);
+    }
+  } else if (!isKickingSession) {
+    localStorage.removeItem(AUTH_KEY);
+  }
+});
 
 const authView = document.getElementById("auth-view");
+const authNotice = document.getElementById("auth-notice");
 const chatView = document.getElementById("chat-view");
 const userLabel = document.getElementById("user-label");
 const logoutBtn = document.getElementById("logout-btn");
@@ -75,6 +85,8 @@ const EYE_OFF_SVG = `
 
 let ablyClient = null;
 let channel = null;
+const seenMessageIds = new Set();
+const chatMessages = [];
 
 function getPlayerName(user) {
   return user.displayName?.trim() || user.email.split("@")[0];
@@ -98,6 +110,7 @@ function resetPasswordInput(inputId) {
 }
 
 function openSigninModal(prefillEmail = "") {
+  if (authNotice) authNotice.hidden = true;
   signinForm.reset();
   setSigninStatus("");
   resetPasswordInput("signin-password");
@@ -274,7 +287,7 @@ messageForm.addEventListener("submit", async (e) => {
     });
     messageInput.value = "";
   } catch (err) {
-    appendMessage(`Send error: ${err.message}`);
+    appendSystemNotice(`Send error: ${err.message}`);
   }
 });
 
@@ -285,6 +298,8 @@ onAuthStateChanged(auth, (user) => {
       ablyClient = null;
       channel = null;
     }
+    seenMessageIds.clear();
+    chatMessages.length = 0;
     onlineCount.textContent = "0";
     onlineList.innerHTML = "";
     messageList.innerHTML = "";
@@ -305,12 +320,85 @@ window.addEventListener("beforeunload", () => {
   }
 });
 
-function appendMessage(text) {
+function appendSystemNotice(text) {
   const li = document.createElement("li");
   li.className = "chat__message";
   li.textContent = text;
   messageList.appendChild(li);
   messageList.scrollTop = messageList.scrollHeight;
+}
+
+function renderMessageList() {
+  chatMessages.sort((a, b) => {
+    if (a.timestamp !== b.timestamp) {
+      return a.timestamp - b.timestamp;
+    }
+    return a.serial.localeCompare(b.serial);
+  });
+
+  messageList.innerHTML = "";
+  for (const item of chatMessages) {
+    const li = document.createElement("li");
+    li.className = "chat__message";
+    li.textContent = `${item.sender}: ${item.text}`;
+    messageList.appendChild(li);
+  }
+  messageList.scrollTop = messageList.scrollHeight;
+}
+
+function renderChatMessage(msg) {
+  if (msg.id) {
+    if (seenMessageIds.has(msg.id)) return;
+    seenMessageIds.add(msg.id);
+  }
+  if (msg.name === "chat" && msg.data) {
+    chatMessages.push({
+      id: msg.id || "",
+      serial: msg.serial || "",
+      timestamp: msg.timestamp || Date.now(),
+      sender: msg.data.sender,
+      text: msg.data.text
+    });
+    renderMessageList();
+  }
+}
+
+async function enforceSingleSession(user) {
+  if (!channel || !ablyClient || isKickingSession) return;
+
+  try {
+    const members = await channel.presence.get();
+    const myUid = user.uid;
+    const myConnId = ablyClient.connection.id;
+
+    const mySessions = members.filter((m) => m.clientId === myUid);
+    if (mySessions.length <= 1) return;
+
+    mySessions.sort((a, b) => b.timestamp - a.timestamp);
+    const newestSession = mySessions[0];
+
+    if (newestSession.connectionId !== myConnId) {
+      isKickingSession = true;
+      try {
+        await channel.presence.leave();
+      } catch {
+        // Ignore leave errors if connection is closing
+      }
+      ablyClient.close();
+      ablyClient = null;
+      channel = null;
+
+      await signOut(auth);
+      if (authNotice) {
+        authNotice.textContent =
+          "Signed out because your account was opened in another window or device.";
+        authNotice.hidden = false;
+      }
+      isKickingSession = false;
+    }
+  } catch (err) {
+    console.error("Single-session check failed:", err);
+  }
 }
 
 async function refreshPresence() {
@@ -357,15 +445,35 @@ function connectAbly(user) {
     }
   });
 
-  channel = ablyClient.channels.get("lobby:general");
-
-  channel.subscribe("chat", (msg) => {
-    appendMessage(`${msg.data.sender}: ${msg.data.text}`);
+  channel = ablyClient.channels.get("lobby:general", {
+    params: { rewind: "25" }
   });
 
-  channel.presence.subscribe(["enter", "update", "leave"], () => {
-    refreshPresence();
+  channel.subscribe("chat", renderChatMessage);
+
+  channel.on("attached", async (stateChange) => {
+    if (stateChange.resumed === false) {
+      try {
+        const page = await channel.history({
+          limit: 25,
+          untilAttach: true
+        });
+        for (const msg of page.items) {
+          renderChatMessage(msg);
+        }
+      } catch (err) {
+        console.error("History catch-up failed:", err);
+      }
+    }
   });
 
-  channel.presence.enter({ name: getPlayerName(user) }).then(refreshPresence);
+  channel.presence.subscribe(["enter", "update", "leave"], async () => {
+    await enforceSingleSession(user);
+    await refreshPresence();
+  });
+
+  channel.presence.enter({ name: getPlayerName(user) }).then(async () => {
+    await enforceSingleSession(user);
+    await refreshPresence();
+  });
 }
