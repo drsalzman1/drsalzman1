@@ -1,15 +1,17 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { createClient } from "./ably.min.js";
 import {
+  initializeApp,
   getAuth,
   setPersistence,
   browserSessionPersistence,
-  onIdTokenChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
   updateProfile,
   signOut,
-  onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+  onAuthStateChanged,
+  onIdTokenChanged
+} from "./firebase.min.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBX8nLKkzCP1q4yWILhMOeu0vCHOo9Ap6I",
@@ -429,7 +431,7 @@ async function refreshPresence() {
 function connectAbly(user) {
   if (ablyClient) return;
 
-  ablyClient = AblyPubSub.createClient({
+  ablyClient = createClient({
     authCallback: async (_tokenParams, callback) => {
       try {
         const idToken = await user.getIdToken();

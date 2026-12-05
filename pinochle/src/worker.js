@@ -4,6 +4,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/.well-known/appspecific/com.chrome.devtools.json") {
+      return new Response(null, { status: 204 });
+    }
+
     if (url.pathname === "/api/ably-token" && request.method === "GET") {
       const authHeader = request.headers.get("Authorization") || "";
       const idToken = authHeader.replace(/^Bearer\s+/i, "");
