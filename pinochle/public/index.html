@@ -1,154 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinochle Lobby</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pinochle Auth & Network Test</title>
   <link rel="stylesheet" href="./styles.css" />
-  <script type="module" src="./app.js"></script>
 </head>
-<body class="page">
-  <main class="card">
-    <h1 class="card__title">Pinochle Lobby</h1>
+<body class="test-page">
+  <section class="panel">
+    <h2 class="panel__title">1. Auth (auth.js)</h2>
+    <div class="panel__row">
+      <button id="authBtn" class="panel__button" type="button">Sign In</button>
+    </div>
+  </section>
 
-    <section id="auth-view" class="auth">
-      <p class="auth__subtitle">Sign in to join the lobby.</p>
-      <p id="auth-notice" class="auth__notice" hidden></p>
-      <div class="auth__actions">
-        <button id="open-signin-btn" type="button" class="btn btn--primary">Sign In</button>
-      </div>
-    </section>
+  <section class="panel">
+    <h2 class="panel__title">2. Lobby & Game Network (network.js)</h2>
+    <div class="panel__row">
+      <button id="joinLobbyBtn" class="panel__button" type="button" disabled>
+        Join Lobby
+      </button>
+      <button id="leaveLobbyBtn" class="panel__button" type="button" disabled>
+        Leave Lobby
+      </button>
+      <input
+        id="matchIdInput"
+        class="panel__input"
+        type="text"
+        placeholder="Match ID"
+      />
+      <button id="newMatchIdBtn" class="panel__button" type="button">New ID</button>
+      <button id="joinGameBtn" class="panel__button" type="button" disabled>
+        Join Game
+      </button>
+      <button id="leaveGameBtn" class="panel__button" type="button" disabled>
+        Leave Game
+      </button>
+    </div>
+    <div class="panel__row">
+      <button id="sendInitBtn" class="panel__button" type="button" disabled>
+        Send INIT
+      </button>
+      <button id="sendDeltaBtn" class="panel__button" type="button" disabled>
+        Send DELTA
+      </button>
+      <button id="clearLogBtn" class="panel__button" type="button">Clear Log</button>
+    </div>
+    <div id="lobbyMembers" class="panel__status">Lobby members: none</div>
+  </section>
 
-    <section id="chat-view" class="chat" hidden>
-      <div class="chat__header">
-        <div class="chat__profile">
-          <span id="user-label" class="chat__user"></span>
-          <button id="edit-name-btn" class="btn btn--secondary btn--small" type="button">Edit Name</button>
-        </div>
-        <button id="logout-btn" class="btn btn--secondary" type="button">Sign Out</button>
-      </div>
-      <div class="chat__presence">
-        <span class="chat__presence-label">Online (<span id="online-count">0</span>):</span>
-        <ul id="online-list" class="chat__online-list"></ul>
-      </div>
-      <ul id="message-list" class="chat__messages"></ul>
-      <form id="message-form" class="chat__form">
-        <input id="message-input" class="chat__input" type="text" placeholder="Type a message..." required />
-        <button type="submit" class="btn btn--primary">Send</button>
-      </form>
-    </section>
-  </main>
+  <section class="panel">
+    <h2 class="panel__title">3. Event Log</h2>
+    <pre id="logOutput" class="panel__log"></pre>
+  </section>
 
-    <dialog id="signin-dialog" class="modal">
-    <form id="signin-form" class="modal__form" method="dialog">
-      <h2 class="modal__title">Sign In</h2>
-      <input id="signin-email" class="auth__input" type="email" placeholder="Email" required />
-      <div class="password-field">
+  <dialog id="signInDialog" class="modal">
+    <form id="signInForm" class="modal__form" method="dialog">
+      <h3 class="modal__title">Sign In</h3>
+      <input
+        id="signInEmailInput"
+        class="modal__input"
+        type="email"
+        placeholder="Email"
+        autocomplete="email"
+        required
+      />
+      <div class="modal__password-wrap">
         <input
-          id="signin-password"
-          class="auth__input password-field__input"
+          id="signInPassInput"
+          class="modal__input modal__input--password"
           type="password"
           placeholder="Password"
+          autocomplete="current-password"
           required
         />
         <button
+          class="modal__eye-btn"
           type="button"
-          class="password-field__toggle"
-          data-target="signin-password"
-          aria-label="Show password"
+          data-toggle-password="signInPassInput"
+          aria-label="Toggle password visibility"
         >
-          <svg
-            class="password-field__icon"
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <img src="/icons/visibility.svg" alt="" width="20" height="20" />
         </button>
       </div>
       <div class="modal__links">
-        <button id="switch-to-signup-btn" type="button" class="btn-link">Create Account?</button>
-        <button id="forgot-password-btn" type="button" class="btn-link">Forgot Password?</button>
+        <a id="toSignUpLink" class="modal__link" href="#">Sign Up?</a>
+        <a id="forgotPassLink" class="modal__link" href="#">Forgot Password?</a>
       </div>
-      <p id="signin-status" class="modal__status" hidden></p>
-      <div class="auth__actions">
-        <button type="button" class="btn btn--secondary" data-close-dialog="signin-dialog">Cancel</button>
-        <button type="submit" class="btn btn--primary">Sign In</button>
+      <p id="signInMsg" class="modal__msg"></p>
+      <div class="modal__actions">
+        <button id="signInCancelBtn" class="panel__button" type="button">Cancel</button>
+        <button id="signInSubmitBtn" class="panel__button" type="submit">Sign In</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="signup-dialog" class="modal">
-    <form id="signup-form" class="modal__form" method="dialog">
-      <h2 class="modal__title">Create Account</h2>
+  <dialog id="signUpDialog" class="modal">
+    <form id="signUpForm" class="modal__form" method="dialog">
+      <h3 class="modal__title">Sign Up</h3>
       <input
-        id="signup-name"
-        class="auth__input"
+        id="signUpNameInput"
+        class="modal__input"
         type="text"
         placeholder="Display Name"
-        maxlength="24"
+        autocomplete="name"
         required
       />
-      <input id="signup-email" class="auth__input" type="email" placeholder="Email" required />
-      <div class="password-field">
+      <input
+        id="signUpEmailInput"
+        class="modal__input"
+        type="email"
+        placeholder="Email"
+        autocomplete="email"
+        required
+      />
+      <div class="modal__password-wrap">
         <input
-          id="signup-password"
-          class="auth__input password-field__input"
+          id="signUpPassInput"
+          class="modal__input modal__input--password"
           type="password"
-          placeholder="Password (min 6 chars)"
-          minlength="6"
+          placeholder="Password (6+ chars)"
+          autocomplete="new-password"
           required
         />
         <button
+          class="modal__eye-btn"
           type="button"
-          class="password-field__toggle"
-          data-target="signup-password"
-          aria-label="Show password"
+          data-toggle-password="signUpPassInput"
+          aria-label="Toggle password visibility"
         >
-          <svg
-            class="password-field__icon"
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <img src="/icons/visibility.svg" alt="" width="20" height="20" />
         </button>
       </div>
-      <p id="signup-error" class="modal__status modal__status--error" hidden></p>
-      <div class="auth__actions">
-        <button type="button" class="btn btn--secondary" data-close-dialog="signup-dialog">Cancel</button>
-        <button type="submit" class="btn btn--primary">Create Account</button>
+      <div class="modal__password-wrap">
+        <input
+          id="signUpConfirmInput"
+          class="modal__input modal__input--password"
+          type="password"
+          placeholder="Confirm Password"
+          autocomplete="new-password"
+          required
+        />
+        <button
+          class="modal__eye-btn"
+          type="button"
+          data-toggle-password="signUpConfirmInput"
+          aria-label="Toggle password visibility"
+        >
+          <img src="/icons/visibility.svg" alt="" width="20" height="20" />
+        </button>
+      </div>
+      <p id="signUpMsg" class="modal__msg"></p>
+      <div class="modal__actions">
+        <button id="signUpCancelBtn" class="panel__button" type="button">Cancel</button>
+        <button id="signUpSubmitBtn" class="panel__button" type="submit">Sign Up</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="name-dialog" class="modal">
-    <form id="name-form" class="modal__form" method="dialog">
-      <h2 class="modal__title">Edit Display Name</h2>
+  <dialog id="changeProfileDialog" class="modal">
+    <form id="changeProfileForm" class="modal__form" method="dialog">
+      <h3 class="modal__title">Profile</h3>
       <input
-        id="edit-name-input"
-        class="auth__input"
+        id="changeNameInput"
+        class="modal__input"
         type="text"
         placeholder="Display Name"
-        maxlength="24"
+        autocomplete="name"
         required
       />
-      <p id="name-error" class="modal__status modal__status--error" hidden></p>
-      <div class="auth__actions">
-        <button type="button" class="btn btn--secondary" data-close-dialog="name-dialog">Cancel</button>
-        <button type="submit" class="btn btn--primary">Save</button>
+      <p id="changeProfileMsg" class="modal__msg"></p>
+      <div class="modal__actions">
+        <button id="changeProfileCancelBtn" class="panel__button" type="button">
+          Cancel
+        </button>
+        <button id="changeNameSubmitBtn" class="panel__button" type="submit">
+          Change Name
+        </button>
+        <button
+          id="signOutBtn"
+          class="panel__button panel__button--danger"
+          type="button"
+        >
+          Sign Out
+        </button>
       </div>
     </form>
   </dialog>
+
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>
