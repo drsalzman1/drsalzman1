@@ -1,0 +1,183 @@
+* {
+  box-sizing: border-box;
+}
+
+body.test-page {
+  margin: 0;
+  padding: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #12161f;
+  color: #e8ecf4;
+}
+
+.panel {
+  max-width: 820px;
+  margin: 0 auto 16px;
+  padding: 14px;
+  background: #1b2230;
+  border: 1px solid #2d374b;
+  border-radius: 8px;
+}
+
+.panel__title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: #93c5fd;
+}
+
+.panel__status {
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.panel__input,
+.modal__input {
+  padding: 8px 10px;
+  border: 1px solid #37435a;
+  border-radius: 6px;
+  background: #0f141d;
+  color: #f8fafc;
+  font-size: 0.9rem;
+}
+
+.panel__button {
+  padding: 8px 12px;
+  border: 1px solid #3b82f6;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.panel__button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.panel__button--danger {
+  border-color: #ef4444;
+  background: #dc2626;
+}
+
+.panel__log {
+  margin: 0;
+  padding: 10px;
+  height: 220px;
+  overflow-y: auto;
+  background: #0b0f17;
+  border: 1px solid #263042;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.modal {
+  width: min(360px, 92vw);
+  padding: 0;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #1b2230;
+  color: #f8fafc;
+}
+
+.modal::backdrop {
+  background: rgba(5, 8, 15, 0.72);
+}
+
+.modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+}
+
+.modal__title {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+  color: #93c5fd;
+}
+
+.modal__input {
+  width: 100%;
+}
+
+.modal__input:-webkit-autofill,
+.modal__input:-webkit-autofill:hover,
+.modal__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc;
+  -webkit-box-shadow: 0 0 0 1000px #0f141d inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.modal__password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.modal__input--password {
+  padding-right: 38px;
+}
+
+.modal__eye-btn {
+  position: absolute;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.modal__eye-btn img {
+  filter: invert(0.85);
+  opacity: 0.8;
+}
+
+.modal__eye-btn:hover img {
+  opacity: 1;
+}
+
+.modal__links {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+}
+
+.modal__link {
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+.modal__link:hover {
+  text-decoration: underline;
+}
+
+.modal__msg {
+  min-height: 1.1em;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #f87171;
+}
+
+.modal__msg--info {
+  color: #4ade80;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}

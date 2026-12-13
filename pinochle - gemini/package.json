@@ -1,0 +1,13 @@
+{
+  "name": "pinochle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:vendor": "esbuild src/vendor.js --bundle --format=esm --minify --outfile=public/js/vendor.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
