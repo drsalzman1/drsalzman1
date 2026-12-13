@@ -1,6 +1,4 @@
-'use strict';
-
-// Image source files
+// Image source files 
 const dropSrc = 'icons/drop.svg';
 const liftSrc = 'icons/lift.svg';
 const chkdSrc = 'icons/checked.svg';
@@ -1039,7 +1037,7 @@ function moveCard(c, g0, d, g1, z1, f1, t, c0, c1) {
   c0 = c0 ?? c;
   c1 = c1 ?? c;
   card[c].g = g1;
-  cardImg[c].style.zIndex = z1;
+  /*cardImg[c].style.zIndex = z1;*/
   card[c].z = z1;
   if (card[c].f != f1)
     cardImg[c].src = f1 ? faceImg[card[c].v].src : backImg[0].src;
@@ -1475,7 +1473,7 @@ function pointerUpEvent(e) {
   if (pickedE) {
     if (deltaY == 0 || deltaY > cardh / 2) {
       card[pickedC].g = cntr;
-      cardImg[pickedC].style.zIndex = card[pickedC].z = playZ++;
+      /*cardImg[pickedC].style.zIndex = card[pickedC].z = playZ++;*/
       strt = fnsh;
       fnsh = `translate(${card[pickedC].cntr.x}px, ${card[pickedC].cntr.y}px)`;
       pickedE.animate([{ transform: strt }, { transform: fnsh }], { duration: dealTime / 10, fill: 'forwards' });
@@ -1495,7 +1493,7 @@ function pointerUpEvent(e) {
 
 // If my bot, choose card & send cardMsg, then await pointerDown/pointerMove/pointerDown/cardMsg events
 function refannedEvent() {
-  gameHelp.dataset.topic = 'playHelp';
+  helpIco.dataset.topic = 'playHelp';
   showHints();
   fadeId = setTimeout(() => { slideImg[position].style.opacity = '1' }, fadeDelay);
   for (const c of cpArray[p0]) {
@@ -1586,7 +1584,7 @@ function meldFannedEvent() {
   tossBtn.style.display = bidder == p0 ? 'inline' : 'none';
   needTxt.style.display = 'none';
   needDiv.style.display = 'flex';
-  gameHelp.dataset.topic = 'tossHelp';
+  helpIco.dataset.topic = 'tossHelp';
 }
 
 // Dim/display meld, then await meldFanned event
@@ -1726,7 +1724,7 @@ function fannedEvent() {
       trumpBtn[2].disabled = marriages(p0, clubs) == 0 && !noMarriages(bidder);
       trumpBtn[3].disabled = marriages(p0, diamonds) == 0 && !noMarriages(bidder);
       trumpBtns.style.display = 'flex';
-      gameHelp.dataset.topic = 'trumpHelp';
+      helpIco.dataset.topic = 'trumpHelp';
     } else if (role != 'join' && robot[bidder]) {                 // otherwise, if my bot won the bid,
       send({ trump: botSuit(), toss: botToss() });                 // send my bot's trumpMsg
     } else {                                                    // otherwise,
@@ -2199,7 +2197,7 @@ onload = loadEvent;                                  // prepare for load event
 onresize = resizeEvent;                                // prepare for resize event
 oncontextmenu = contextmenuEvent;                           // prepare for context (right-click or long-press) menu events
 
-document.querySelectorAll('.helpIco').forEach((e) => { e.addEventListener('click', helpEvent) });
+document.getElementById('helpIco').addEventListener('click', helpEvent);
 document.querySelectorAll('.helpLnk').forEach((e) => { e.addEventListener('click', helpEvent) });
 document.querySelectorAll('.appCloseIco').forEach((e) => { e.addEventListener('click', appCloseEvent) });
 document.getElementById('soloBox').addEventListener('click', soloEvent);

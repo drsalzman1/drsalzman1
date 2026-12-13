@@ -1,0 +1,6 @@
+{
+  "liveServer.settings.root": "/pinochle/public",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.NoBrowser": true,
+  "liveServer.settings.ignoreFiles": ["**"]
+}
